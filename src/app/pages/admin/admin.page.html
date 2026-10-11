@@ -1,0 +1,96 @@
+<section>
+  <div class="linha-titulo">
+    <h1>Cadastros de bibliotecas</h1>
+    <button class="botao secundario" (click)="carregar()" [disabled]="ocupado()">Atualizar</button>
+  </div>
+  <label class="campo"
+    >Filtrar por status<select [formControl]="filtro" (change)="carregar()">
+      <option>Pendente</option>
+      <option>Aprovada</option>
+      <option>Recusada</option>
+    </select></label
+  >
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  @if (sucesso()) {
+    <p role="status" class="selo verde">{{ sucesso() }}</p>
+  }
+  @if (ocupado()) {
+    <p role="status">Processando…</p>
+  }
+  @for (d of lista(); track d.idConta) {
+    <article class="cartao cadastro-admin">
+      <h2>{{ d.nome }}</h2>
+      <p
+        class="selo"
+        [class.amarelo]="d.status === 'Pendente'"
+        [class.verde]="d.status === 'Aprovada'"
+        [class.vermelho]="d.status === 'Recusada'"
+      >
+        {{ d.status }}
+      </p>
+      @if (d.fotoUrl) {
+        <img class="foto-local" [src]="d.fotoUrl" [alt]="'Foto de ' + d.nome" />
+      }
+      <dl>
+        <dt>Cadastro</dt>
+        <dd>{{ d.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Tipo</dt>
+        <dd>{{ d.tipo }}</dd>
+        <dt>Endereço</dt>
+        <dd>{{ d.endereco }}</dd>
+        <dt>Horário</dt>
+        <dd>{{ d.horarioFuncionamento || 'Não informado' }}</dd>
+        <dt>Descrição</dt>
+        <dd>{{ d.descricao || 'Não informada' }}</dd>
+        <dt>Telefone</dt>
+        <dd>{{ d.telefone || 'Não informado' }}</dd>
+        <dt>Responsável</dt>
+        <dd>{{ d.responsavel }}</dd>
+        <dt>E-mail</dt>
+        <dd>{{ d.email }}</dd>
+        @if (d.motivoRecusa) {
+          <dt>Motivo da recusa</dt>
+          <dd>{{ d.motivoRecusa }}</dd>
+        }
+      </dl>
+      <div class="acoes">
+        <button
+          class="botao"
+          (click)="aprovar(d.idConta)"
+          [disabled]="ocupado() || d.status === 'Aprovada'"
+        >
+          Aprovar</button
+        ><button class="botao secundario" (click)="abrirRecusa(d.idConta)" [disabled]="ocupado()">
+          Recusar
+        </button>
+      </div>
+      @if (recusando() === d.idConta) {
+        <form (ngSubmit)="recusar(d.idConta)">
+          <label class="campo"
+            >Motivo da recusa<textarea [formControl]="motivo" rows="3"></textarea>
+          </label>
+          @if (motivo.touched && motivo.invalid) {
+            <p class="erro-campo">Informe o motivo da recusa.</p>
+          }
+          <div class="acoes">
+            <button class="botao" [disabled]="ocupado()">Confirmar recusa</button
+            ><button
+              type="button"
+              class="botao secundario"
+              (click)="recusando.set(null)"
+              [disabled]="ocupado()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+    </article>
+  } @empty {
+    @if (!ocupado() && !erro()) {
+      <p class="cartao">Nenhum cadastro com o status selecionado.</p>
+    }
+  }
+</section>

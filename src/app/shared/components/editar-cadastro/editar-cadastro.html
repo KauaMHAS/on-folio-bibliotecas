@@ -1,0 +1,74 @@
+<section class="ficha">
+  <h2>Editar dados</h2>
+  <p class="aviso">Alterar o nome ou o endereço de um local aprovado exige uma nova aprovação.</p>
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <label class="campo"
+      >Nome do local<input type="text" formControlName="nome" />
+      @if (form.controls.nome.touched && form.controls.nome.invalid) {
+        <small class="erro-campo">Informe pelo menos 3 letras.</small>
+      }</label
+    ><label class="campo"
+      >Endereço completo<input type="text" formControlName="endereco" />
+      @if (form.controls.endereco.touched && form.controls.endereco.invalid) {
+        <small class="erro-campo">Informe pelo menos 8 caracteres.</small>
+      }</label
+    ><label class="campo"
+      >Telefone (opcional)<input type="tel" formControlName="telefone" />
+      @if (form.controls.telefone.touched && form.controls.telefone.invalid) {
+        <small class="erro-campo">Informe pelo menos 3 letras.</small>
+      }</label
+    ><label class="campo"
+      >Nome do responsável<input type="text" formControlName="responsavel" />
+      @if (form.controls.responsavel.touched && form.controls.responsavel.invalid) {
+        <small class="erro-campo">Informe pelo menos 3 letras.</small>
+      }</label
+    ><label class="campo"
+      >Horário de funcionamento<input type="text" formControlName="horarioFuncionamento" />
+      @if (
+        form.controls.horarioFuncionamento.touched && form.controls.horarioFuncionamento.invalid
+      ) {
+        <small class="erro-campo">Informe pelo menos 3 letras.</small>
+      }</label
+    ><label class="campo"
+      >Tipo<select formControlName="tipo">
+        <option>Biblioteca</option>
+        <option>Escola</option>
+        <option>Outro</option>
+      </select></label
+    ><label class="campo"
+      >Descrição (opcional, até 300 caracteres)<textarea
+        formControlName="descricao"
+        maxlength="300"
+      ></textarea>
+      @if (form.controls.descricao.invalid) {
+        <small class="erro-campo">Use até 300 caracteres.</small>
+      }</label
+    ><label class="campo"
+      >Trocar foto (JPG, PNG ou WEBP, até 5 MB)<input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="fotoEscolhida($event)"
+    /></label>
+    @if (preview()) {
+      <img class="previa" [src]="preview()" alt="Prévia da nova foto" />
+    }
+    @if (erroFoto()) {
+      <p class="erro-campo">{{ erroFoto() }}</p>
+    }
+    @if (erro()) {
+      <p role="alert" class="erro">{{ erro() }}</p>
+    }
+    <div class="acoes">
+      <button class="botao" [disabled]="enviando()">
+        {{ enviando() ? 'Salvando…' : 'Salvar alterações' }}</button
+      ><button
+        type="button"
+        class="botao secundario"
+        [disabled]="enviando()"
+        (click)="cancelar.emit()"
+      >
+        Cancelar
+      </button>
+    </div>
+  </form>
+</section>

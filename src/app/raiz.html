@@ -1,0 +1,34 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a routerLink="/" class="logo">
+  <img src="logo_onfolio.png" alt="" class="logo-imagem" />
+  <strong>On-Fólio</strong>
+  </a>
+  <nav aria-label="Navegação principal">
+    @if (sessao.admin()) {
+      <a routerLink="/admin">Administração</a
+      ><button class="link" (click)="sessao.sair('admin')">Sair do admin</button>
+    }
+    @if (sessao.logado()) {
+      <a routerLink="/meu-espaco">Meu espaço</a>
+      <button type="button" class="link" (click)="sessao.sair()">Sair</button>
+    } @else {
+      <a routerLink="/login">Entrar</a>
+      <a routerLink="/cadastro" class="botao pequeno">Cadastrar biblioteca</a>
+    }
+  </nav>
+</header>
+<main id="conteudo" class="pagina">
+  @if (requisicoes.lentas()) {
+    <p class="aviso servidor" role="status">
+      Acordando o servidor… A primeira chamada pode levar até 60 segundos.
+    </p>
+  }
+  <router-outlet />
+</main>
+<footer class="rodape">
+  <p>On-Fólio - Histórias que conectam pessoas.</p>
+  <a routerLink="/termos">Termos de Uso</a> ·
+  <a routerLink="/privacidade">Política de Privacidade</a> ·
+  <a routerLink="/login" [queryParams]="{ area: 'admin' }">Área da equipe</a>
+</footer>

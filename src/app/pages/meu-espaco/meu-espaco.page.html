@@ -1,0 +1,81 @@
+<section class="cartao">
+  <div class="linha-titulo">
+    <h1>Meu espaço</h1>
+    <button
+      type="button"
+      class="botao secundario pequeno"
+      (click)="carregar()"
+      [disabled]="carregando() || editando()"
+    >
+      {{ carregando() ? 'Atualizando…' : 'Atualizar' }}
+    </button>
+  </div>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (dados(); as d) {
+    @switch (d.status) {
+      @case ('Pendente') {
+        <div class="selo amarelo">
+          <strong>⏳ Aguardando aprovação</strong>
+          A equipe do Saori está analisando o cadastro. Quando for aprovado, sua biblioteca aparece
+          no aplicativo.
+        </div>
+      }
+      @case ('Aprovada') {
+        <div class="selo verde">
+          <strong>✅ Cadastro aprovado</strong>
+          Sua biblioteca já aparece como ponto de troca no aplicativo.
+        </div>
+      }
+      @case ('Recusada') {
+        <div class="selo vermelho">
+          <strong>❌ Cadastro recusado</strong>
+          {{ d.motivoRecusa || 'Entre em contato com a equipe do Saori.' }}
+        </div>
+      }
+    }
+
+    <div class="ficha">
+      @if (d.fotoUrl) {
+        <img class="foto-local" [src]="d.fotoUrl" alt="Foto do local" />
+      }
+      <h2>{{ d.nome }}</h2>
+      <dl>
+        <dt>Tipo</dt>
+        <dd>{{ d.tipo }}</dd>
+        <dt>Endereço</dt>
+        <dd>{{ d.endereco }}</dd>
+        <dt>Horário</dt>
+        <dd>{{ d.horarioFuncionamento || 'Não informado' }}</dd>
+        <dt>Telefone</dt>
+        <dd>{{ d.telefone || 'Não informado' }}</dd>
+        <dt>Responsável</dt>
+        <dd>{{ d.responsavel }}</dd>
+        <dt>E-mail de acesso</dt>
+        <dd>{{ d.email }}</dd>
+        @if (d.descricao) {
+          <dt>Descrição</dt>
+          <dd>{{ d.descricao }}</dd>
+        }
+      </dl>
+    </div>
+
+    @if (editando()) {
+      <editar-cadastro [dados]="d" (salvo)="aposSalvar()" (cancelar)="editando.set(false)" />
+    } @else {
+      <button class="botao" (click)="editando.set(true)" [disabled]="carregando() || editando()">
+        Editar dados
+      </button>
+    }
+    @if (sucesso()) {
+      <p class="selo verde" role="status">Alterações salvas. O status foi atualizado.</p>
+    }
+  } @else if (carregando()) {
+    <p class="sub">Carregando…</p>
+  }
+
+  <button type="button" class="botao secundario" (click)="sessao.sair()">Sair</button>
+</section>
