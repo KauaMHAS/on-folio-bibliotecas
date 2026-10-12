@@ -67,7 +67,7 @@
         </button>
       </div>
       @if (recusando() === d.idConta) {
-        <form (ngSubmit)="recusar(d.idConta)">
+       <form (submit)="$event.preventDefault(); recusar(d.idConta)">
           <label class="campo"
             >Motivo da recusa<textarea [formControl]="motivo" rows="3"></textarea>
           </label>
