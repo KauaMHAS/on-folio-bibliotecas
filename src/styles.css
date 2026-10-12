@@ -453,3 +453,63 @@ footer {
     scroll-behavior: auto;
   }
 }
+
+/* ===== Agenda de encontros ===== */
+.abas {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.aba {
+  background: transparent;
+  color: var(--texto2);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+.aba.ativa {
+  background: var(--roxo);
+  border-color: var(--roxo);
+  color: #fff;
+}
+.aba:focus-visible {
+  outline: 2px solid var(--roxo-claro);
+  outline-offset: 2px;
+}
+.encontro {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--borda);
+}
+.data-bloco {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+}
+.data-dia {
+  color: var(--texto2);
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+.data-hora {
+  color: var(--roxo-claro);
+  font-size: 1.4rem;
+}
+.encontro-troca p {
+  margin: 0 0 4px;
+}
+.vazio {
+  padding: 16px 0;
+}
+@media (max-width: 560px) {
+  .encontro {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .data-bloco {
+    flex: none;
+  }
+}

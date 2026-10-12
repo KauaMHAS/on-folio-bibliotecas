@@ -27,6 +27,12 @@ export const routes: Routes = [
     title: 'Meu espaço',
   },
   {
+    path: 'agenda',
+    canActivate: [exigeLogin],
+    loadComponent: () => import('./pages/agenda/agenda.page').then((m) => m.AgendaPage),
+    title: 'Agenda de encontros',
+  },
+  {
     path: 'admin',
     canActivate: [exigeAdmin],
     loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage),

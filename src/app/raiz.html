@@ -11,6 +11,7 @@
     }
     @if (sessao.logado()) {
       <a routerLink="/meu-espaco">Meu espaço</a>
+      <a routerLink="/agenda">Agenda</a>
       <button type="button" class="link" (click)="sessao.sair()">Sair</button>
     } @else {
       <a routerLink="/login">Entrar</a>

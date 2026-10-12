@@ -1,5 +1,6 @@
 import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { EditarCadastro } from '../../shared/components/editar-cadastro/editar-cadastro';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/services/api.service';
@@ -9,7 +10,7 @@ import { mensagemDeErro } from '../../shared/utils/mensagem-de-erro';
 
 @Component({
   selector: 'pagina-meu-espaco',
-  imports: [EditarCadastro],
+  imports: [EditarCadastro, RouterLink],
   templateUrl: './meu-espaco.page.html',
 })
 export class MeuEspacoPage implements OnInit {

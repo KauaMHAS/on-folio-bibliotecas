@@ -1,4 +1,5 @@
 import { MeuCadastro } from '../models/meu-cadastro.model';
+import { ItemAgenda } from '../models/agenda.model';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { API_URL } from '../config/api.config';
@@ -44,6 +45,11 @@ export class ApiService {
   }
   recusar(id: number, motivo: string) {
     return this.http.post<void>(`${API_URL}/api/admin/bibliotecas/${id}/recusar`, { motivo });
+  }
+  agenda(passados: boolean) {
+    return this.http.get<ItemAgenda[]>(`${API_URL}/api/biblioteca/agenda`, {
+      params: { passados },
+    });
   }
   meuCadastro() {
     return this.http.get<MeuCadastro>(`${API_URL}/api/biblioteca/meu-cadastro`);

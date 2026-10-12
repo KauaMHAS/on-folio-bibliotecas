@@ -1,0 +1,80 @@
+<section class="cartao">
+  <div class="linha-titulo">
+    <h1>Agenda de encontros</h1>
+    <button
+      type="button"
+      class="botao secundario pequeno"
+      (click)="carregar()"
+      [disabled]="carregando()"
+    >
+      {{ carregando() ? 'Atualizando…' : 'Atualizar' }}
+    </button>
+  </div>
+  <p class="sub">
+    Trocas combinadas pelos leitores para acontecer no seu espaço. Só aparecem encontros que as duas
+    pessoas confirmaram.
+  </p>
+
+  <div class="abas" role="tablist" aria-label="Período da agenda">
+    <button
+      type="button"
+      role="tab"
+      class="aba"
+      [class.ativa]="aba() === 'proximos'"
+      [attr.aria-selected]="aba() === 'proximos'"
+      (click)="trocarAba('proximos')"
+    >
+      Próximos
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="aba"
+      [class.ativa]="aba() === 'passados'"
+      [attr.aria-selected]="aba() === 'passados'"
+      (click)="trocarAba('passados')"
+    >
+      Anteriores
+    </button>
+  </div>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  @for (e of itens(); track e.idEncontro) {
+    <article class="encontro">
+      <div class="data-bloco">
+        <span class="data-dia">{{ dia(e.dataHora) }}</span>
+        <strong class="data-hora">{{ hora(e.dataHora) }}</strong>
+      </div>
+      <div class="encontro-troca">
+        <p>
+          <strong>{{ e.leitorANome }}</strong> leva <em>{{ e.livroATitulo }}</em>
+        </p>
+        <p>
+          <strong>{{ e.leitorBNome }}</strong> leva <em>{{ e.livroBTitulo }}</em>
+        </p>
+        @if (e.trocaConcluida) {
+          <span class="selo verde">Troca concluída</span>
+        }
+      </div>
+    </article>
+  } @empty {
+    @if (!carregando() && !erro()) {
+      <p class="sub vazio">
+        @if (aba() === 'proximos') {
+          Nenhum encontro marcado por enquanto. Quando dois leitores combinarem uma troca no seu
+          espaço, ela aparece aqui.
+        } @else {
+          Ainda não há encontros anteriores.
+        }
+      </p>
+    }
+  }
+  @if (carregando() && !itens().length) {
+    <p class="sub" role="status">Carregando…</p>
+  }
+
+  <p class="rodape"><a routerLink="/meu-espaco">← Voltar ao Meu espaço</a></p>
+</section>
