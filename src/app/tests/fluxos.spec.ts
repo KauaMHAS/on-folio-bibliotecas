@@ -17,6 +17,7 @@ const dados = {
   status: 'Pendente',
   motivoRecusa: null,
   nome: 'Biblioteca Central',
+  estado: 'RJ',
   endereco: 'Rua Central, 100',
   tipo: 'Biblioteca',
   telefone: '111111111',
@@ -69,6 +70,7 @@ describe('Fluxos do Saori', () => {
     backend.expectNone(API_URL + '/api/biblioteca/cadastro');
     c.form.patchValue({
       nome: 'Biblioteca',
+      estado: 'RJ',
       endereco: 'Rua Exemplo, 100',
       responsavel: 'Ana',
       email: 'ana@exemplo.com',
@@ -81,9 +83,29 @@ describe('Fluxos do Saori', () => {
     c.enviar();
     const req = backend.expectOne(API_URL + '/api/biblioteca/cadastro');
     expect(req.request.body instanceof FormData).toBe(true);
+    expect((req.request.body as FormData).get('Estado')).toBe('RJ');
     req.flush({}, { status: 201, statusText: 'Created' });
     expect(c.concluido()).toBe(true);
     expect(c.form.controls.senha.value).toBe('');
+  });
+  it('não envia o cadastro sem escolher o estado', () => {
+    const f = TestBed.createComponent(CadastroPage),
+      c = f.componentInstance;
+    f.detectChanges();
+    c.form.patchValue({
+      nome: 'Biblioteca',
+      endereco: 'Rua Exemplo, 100',
+      responsavel: 'Ana',
+      email: 'ana@exemplo.com',
+      senha: 'teste1234',
+      confirmarSenha: 'teste1234',
+      termos: true,
+    });
+    expect(c.form.controls.estado.invalid).toBe(true);
+    c.enviar();
+    backend.expectNone(API_URL + '/api/biblioteca/cadastro');
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).textContent).toContain('Escolha o estado onde fica o local');
   });
   it('apresenta mensagem específica para credenciais inválidas', () => {
     const f = TestBed.createComponent(LoginPage),

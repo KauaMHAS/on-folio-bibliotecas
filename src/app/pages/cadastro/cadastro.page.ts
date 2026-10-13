@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ESTADOS } from '../../core/config/estados';
 import { ApiService } from '../../core/services/api.service';
 import { mensagemDeErro } from '../../shared/utils/mensagem-de-erro';
 
@@ -28,6 +29,8 @@ export class CadastroPage {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
 
+  estados = ESTADOS;
+
   form = this.fb.nonNullable.group(
     {
       nome: [
@@ -41,6 +44,7 @@ export class CadastroPage {
       ],
       tipo: ['Biblioteca'],
       telefone: [''],
+      estado: ['', Validators.required],
       endereco: [
         '',
         [
@@ -76,7 +80,7 @@ export class CadastroPage {
   concluido = signal(false);
   erro = signal('');
 
-  invalido(campo: 'nome' | 'endereco' | 'responsavel' | 'email' | 'senha') {
+  invalido(campo: 'nome' | 'estado' | 'endereco' | 'responsavel' | 'email' | 'senha') {
     const c = this.form.controls[campo];
     return c.touched && c.invalid;
   }
@@ -120,6 +124,7 @@ export class CadastroPage {
     dados.append('Nome', v.nome.trim());
     dados.append('Tipo', v.tipo);
     dados.append('Telefone', v.telefone.trim());
+    dados.append('Estado', v.estado);
     dados.append('Endereco', v.endereco.trim());
     dados.append('HorarioFuncionamento', v.horarioFuncionamento.trim());
     dados.append('Descricao', v.descricao.trim());

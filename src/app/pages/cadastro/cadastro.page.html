@@ -44,6 +44,20 @@
       </div>
 
       <label class="campo">
+        Estado
+        <select formControlName="estado">
+          <option value="">Selecione o estado</option>
+          @for (e of estados; track e.sigla) {
+            <option [value]="e.sigla">{{ e.nome }} ({{ e.sigla }})</option>
+          }
+        </select>
+        @if (invalido('estado')) {
+          <small class="erro-campo">Escolha o estado onde fica o local.</small>
+        }
+        <small class="opcional">Só leitores deste estado verão a sua biblioteca no aplicativo.</small>
+      </label>
+
+      <label class="campo">
         Endereço completo
         <input type="text" formControlName="endereco" placeholder="Rua, número, bairro, cidade" />
         @if (invalido('endereco')) {

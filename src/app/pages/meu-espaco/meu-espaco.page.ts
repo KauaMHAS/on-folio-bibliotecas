@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EditarCadastro } from '../../shared/components/editar-cadastro/editar-cadastro';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { nomeDoEstado } from '../../core/config/estados';
 import { ApiService } from '../../core/services/api.service';
 import { MeuCadastro } from '../../core/models/meu-cadastro.model';
 import { SessaoService } from '../../core/services/sessao.service';
@@ -14,6 +15,7 @@ import { mensagemDeErro } from '../../shared/utils/mensagem-de-erro';
   templateUrl: './meu-espaco.page.html',
 })
 export class MeuEspacoPage implements OnInit {
+  nomeDoEstado = nomeDoEstado;
   private destroyRef = inject(DestroyRef);
   private api = inject(ApiService);
   sessao = inject(SessaoService);

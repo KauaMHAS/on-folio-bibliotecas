@@ -1,11 +1,21 @@
 <section class="ficha">
   <h2>Editar dados</h2>
-  <p class="aviso">Alterar o nome ou o endereço de um local aprovado exige uma nova aprovação.</p>
+  <p class="aviso">Alterar o nome, o endereço ou o estado de um local aprovado exige uma nova aprovação.</p>
   <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
     <label class="campo"
       >Nome do local<input type="text" formControlName="nome" />
       @if (form.controls.nome.touched && form.controls.nome.invalid) {
         <small class="erro-campo">Informe pelo menos 3 letras.</small>
+      }</label
+    ><label class="campo"
+      >Estado<select formControlName="estado">
+        <option value="">Selecione o estado</option>
+        @for (e of estados; track e.sigla) {
+          <option [value]="e.sigla">{{ e.nome }} ({{ e.sigla }})</option>
+        }
+      </select>
+      @if (form.controls.estado.touched && form.controls.estado.invalid) {
+        <small class="erro-campo">Escolha o estado.</small>
       }</label
     ><label class="campo"
       >Endereço completo<input type="text" formControlName="endereco" />

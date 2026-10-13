@@ -4,6 +4,7 @@ export interface MeuCadastro {
   motivoRecusa: string | null;
   nome: string;
   endereco: string;
+  estado: string | null; // sigla (RJ, SP...). Cadastros antigos podem vir sem estado
   tipo: string;
   telefone: string | null;
   responsavel: string;

@@ -4,6 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { nomeDoEstado } from '../../core/config/estados';
 import { ApiService } from '../../core/services/api.service';
 import { MeuCadastro } from '../../core/models/meu-cadastro.model';
 import { mensagemDeErro } from '../../shared/utils/mensagem-de-erro';
@@ -14,6 +15,7 @@ type CadastroAdmin = MeuCadastro & { idConta: number; dataCriacao: string };
   templateUrl: './admin.page.html',
 })
 export class AdminPage {
+  nomeDoEstado = nomeDoEstado;
   private destroyRef = inject(DestroyRef);
   private api = inject(ApiService);
   filtro = new FormControl('Pendente', { nonNullable: true });

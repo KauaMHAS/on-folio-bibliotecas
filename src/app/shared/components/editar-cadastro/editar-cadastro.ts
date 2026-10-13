@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, inject, input, output, signal, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
+import { ESTADOS } from '../../../core/config/estados';
 import { ApiService } from '../../../core/services/api.service';
 import { MeuCadastro } from '../../../core/models/meu-cadastro.model';
 import { mensagemDeErro } from '../../utils/mensagem-de-erro';
@@ -24,6 +25,7 @@ export class EditarCadastro implements OnInit {
   private fb = inject(FormBuilder);
   form = this.fb.nonNullable.group({
     nome: ['', letras],
+    estado: ['', Validators.required],
     endereco: ['', minimo(8)],
     tipo: ['Biblioteca', Validators.required],
     telefone: [''],
@@ -31,6 +33,7 @@ export class EditarCadastro implements OnInit {
     horarioFuncionamento: [''],
     descricao: ['', Validators.maxLength(300)],
   });
+  estados = ESTADOS;
   enviando = signal(false);
   erro = signal('');
   erroFoto = signal('');
@@ -40,6 +43,7 @@ export class EditarCadastro implements OnInit {
     const d = this.dados();
     this.form.patchValue({
       ...d,
+      estado: d.estado || '',
       telefone: d.telefone || '',
       descricao: d.descricao || '',
       horarioFuncionamento: d.horarioFuncionamento || '',
