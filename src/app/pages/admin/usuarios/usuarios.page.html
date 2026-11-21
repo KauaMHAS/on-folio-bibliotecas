@@ -1,0 +1,116 @@
+<div class="linha-titulo">
+  <h2 class="titulo-secao">
+    Usuários do aplicativo
+    @if (!carregando()) {
+      <span class="contador grande">{{ lista().length }}</span>
+    }
+  </h2>
+  <div class="acoes-titulo">
+    <button
+      type="button"
+      class="botao secundario pequeno"
+      (click)="exportarCsv()"
+      [disabled]="!lista().length"
+    >
+      Exportar CSV
+    </button>
+    <button
+      type="button"
+      class="botao secundario pequeno"
+      (click)="recarregar()"
+      [disabled]="carregando()"
+    >
+      {{ carregando() ? 'Atualizando…' : 'Atualizar' }}
+    </button>
+  </div>
+</div>
+
+<div class="barra-ferramentas">
+  <label class="busca">
+    <span class="visualmente-oculto">Buscar usuários</span>
+    <input
+      type="search"
+      placeholder="Buscar por nome ou e-mail"
+      [value]="busca()"
+      (input)="aoBuscar($any($event.target).value)"
+    />
+  </label>
+  <label class="filtro">
+    <span class="visualmente-oculto">Estado</span>
+    <select [value]="estado()" (change)="aoFiltrarEstado($any($event.target).value)">
+      <option value="">Todos os estados</option>
+      <option value="sem">Sem estado informado</option>
+      @for (e of estados; track e.sigla) {
+        <option [value]="e.sigla">{{ e.nome }}</option>
+      }
+    </select>
+  </label>
+  <label class="filtro">
+    <span class="visualmente-oculto">Ordenar</span>
+    <select [value]="ordem()" (change)="ordem.set($any($event.target).value)">
+      <option value="nome">Ordenar: nome</option>
+      <option value="acesso">Ordenar: acesso recente</option>
+      <option value="livros">Ordenar: mais livros</option>
+      <option value="matches">Ordenar: mais matches</option>
+    </select>
+  </label>
+</div>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+<div class="tabela-envoltorio cartao sem-padding">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th scope="col">Usuário</th>
+        <th scope="col">Estado</th>
+        <th scope="col" class="num">Livros</th>
+        <th scope="col" class="num">Matches</th>
+        <th scope="col">Último acesso</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of ordenada(); track u.idLeitor) {
+        <tr class="clicavel" (click)="abrir(u)">
+          <td>
+            <a class="usuario" [routerLink]="['/admin/usuarios', u.idLeitor]" (click)="$event.stopPropagation()">
+              @if (u.fotoUrl) {
+                <img class="avatar" [src]="u.fotoUrl" alt="" />
+              } @else {
+                <span class="avatar" aria-hidden="true">{{ iniciais(u.nome) }}</span>
+              }
+              <span class="usuario-texto">
+                <strong>
+                  {{ u.nome }}
+                  @if (u.ehAdmin) {
+                    <span class="pill roxo">Admin</span>
+                  }
+                </strong>
+                <small>{{ u.email }}</small>
+              </span>
+            </a>
+          </td>
+          <td>{{ u.estado ? nomeDoEstado(u.estado) : '—' }}</td>
+          <td class="num">{{ u.totalLivros }}</td>
+          <td class="num">{{ u.totalMatches }}</td>
+          <td class="sub-celula">{{ tempoDesde(u.ultimoAcesso) }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="vazio-bloco">
+            @if (carregando()) {
+              Carregando usuários…
+            } @else {
+              Nenhum usuário encontrado.
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (lista().length === 500) {
+  <p class="sub">Mostrando os 500 primeiros. Use a busca para encontrar outros.</p>
+}

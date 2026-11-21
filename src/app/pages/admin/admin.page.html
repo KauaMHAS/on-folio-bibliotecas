@@ -1,84 +1,199 @@
-<section>
-  <div class="linha-titulo">
-    <h1>Cadastros de bibliotecas</h1>
-    <button class="botao secundario" (click)="carregar()" [disabled]="ocupado()">Atualizar</button>
-  </div>
-  <label class="campo"
-    >Filtrar por status<select [formControl]="filtro" (change)="carregar()">
-      <option>Pendente</option>
-      <option>Aprovada</option>
-      <option>Recusada</option>
-    </select></label
-  >
-  @if (erro()) {
-    <p class="erro" role="alert">{{ erro() }}</p>
-  }
-  @if (sucesso()) {
-    <p role="status" class="selo verde">{{ sucesso() }}</p>
-  }
-  @if (ocupado()) {
-    <p role="status">Processando…</p>
-  }
-  @for (d of lista(); track d.idConta) {
-    <article class="cartao cadastro-admin">
-      <h2>{{ d.nome }}</h2>
-      <p
-        class="selo"
-        [class.amarelo]="d.status === 'Pendente'"
-        [class.verde]="d.status === 'Aprovada'"
-        [class.vermelho]="d.status === 'Recusada'"
+<div class="linha-titulo">
+  <h2 class="titulo-secao">Cadastros de bibliotecas</h2>
+  <button class="botao secundario pequeno" (click)="carregar()" [disabled]="ocupado()">
+    {{ ocupado() ? 'Atualizando…' : 'Atualizar' }}
+  </button>
+</div>
+
+<div class="barra-ferramentas">
+  <div class="abas" role="tablist" aria-label="Status do cadastro">
+    @for (a of abas; track a.status) {
+      <button
+        type="button"
+        role="tab"
+        class="aba"
+        [class.ativa]="status() === a.status"
+        [attr.aria-selected]="status() === a.status"
+        [disabled]="ocupado()"
+        (click)="trocarStatus(a.status)"
       >
-        {{ d.status }}
-      </p>
-      @if (d.fotoUrl) {
-        <img class="foto-local" [src]="d.fotoUrl" [alt]="'Foto de ' + d.nome" />
+        {{ a.rotulo }}
+        @if (contagem(a.status) !== null) {
+          <span class="contador">{{ contagem(a.status) }}</span>
+        }
+      </button>
+    }
+  </div>
+  <label class="busca">
+    <span class="visualmente-oculto">Buscar bibliotecas</span>
+    <input
+      type="search"
+      placeholder="Buscar por nome, e-mail, endereço ou estado"
+      [value]="busca()"
+      (input)="busca.set($any($event.target).value)"
+    />
+  </label>
+</div>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+@if (sucesso()) {
+  <p role="status" class="aviso-ok">{{ sucesso() }}</p>
+}
+
+<div class="lista-cadastros">
+  @for (d of filtrada(); track d.idConta) {
+    <article class="cartao cadastro-admin">
+      <header class="cadastro-topo">
+        @if (d.fotoUrl) {
+          <img class="miniatura" [src]="d.fotoUrl" [alt]="'Foto de ' + d.nome" />
+        } @else {
+          <div class="miniatura vazia" aria-hidden="true">{{ d.nome.charAt(0) }}</div>
+        }
+        <div class="cadastro-titulo">
+          <h3>{{ d.nome }}</h3>
+          <p class="sub">
+            {{ d.tipo }} · {{ nomeDoEstado(d.estado) }} · enviado em
+            {{ d.dataCriacao | date: 'dd/MM/yyyy' }}
+          </p>
+        </div>
+        <span
+          class="pill"
+          [class.amarelo]="d.status === 'Pendente'"
+          [class.verde]="d.status === 'Aprovada'"
+          [class.vermelho]="d.status === 'Recusada'"
+          >{{ d.status }}</span
+        >
+      </header>
+
+      @if (d.motivoRecusa) {
+        <p class="motivo"><strong>Motivo da recusa:</strong> {{ d.motivoRecusa }}</p>
       }
+
       <dl>
-        <dt>Cadastro</dt>
-        <dd>{{ d.dataCriacao | date: 'dd/MM/yyyy HH:mm' }}</dd>
-        <dt>Tipo</dt>
-        <dd>{{ d.tipo }}</dd>
-        <dt>Estado</dt>
-        <dd>{{ nomeDoEstado(d.estado) }}</dd>
         <dt>Endereço</dt>
         <dd>{{ d.endereco }}</dd>
+        <dt>Responsável</dt>
+        <dd>{{ d.responsavel }}</dd>
+        <dt>E-mail</dt>
+        <dd>
+          <a [href]="'mailto:' + d.email">{{ d.email }}</a>
+        </dd>
+        <dt>Telefone</dt>
+        <dd>{{ d.telefone || 'Não informado' }}</dd>
         <dt>Horário</dt>
         <dd>{{ d.horarioFuncionamento || 'Não informado' }}</dd>
         <dt>Descrição</dt>
         <dd>{{ d.descricao || 'Não informada' }}</dd>
-        <dt>Telefone</dt>
-        <dd>{{ d.telefone || 'Não informado' }}</dd>
-        <dt>Responsável</dt>
-        <dd>{{ d.responsavel }}</dd>
-        <dt>E-mail</dt>
-        <dd>{{ d.email }}</dd>
-        @if (d.motivoRecusa) {
-          <dt>Motivo da recusa</dt>
-          <dd>{{ d.motivoRecusa }}</dd>
-        }
       </dl>
+
       <div class="acoes">
-        <button
-          class="botao"
-          (click)="aprovar(d.idConta)"
-          [disabled]="ocupado() || d.status === 'Aprovada'"
-        >
-          Aprovar</button
-        ><button class="botao secundario" (click)="abrirRecusa(d.idConta)" [disabled]="ocupado()">
-          Recusar
-        </button>
+        @switch (d.status) {
+          @case ('Recusada') {
+            <button class="botao" (click)="reconsiderar(d)" [disabled]="ocupado()">
+              Reconsiderar
+            </button>
+          }
+          @case ('Pendente') {
+            <button class="botao" (click)="aprovar(d)" [disabled]="ocupado()">Aprovar</button>
+            <button
+              class="botao secundario"
+              (click)="abrirRecusa(d.idConta)"
+              [disabled]="ocupado() || recusando() === d.idConta"
+            >
+              Recusar
+            </button>
+          }
+          @case ('Aprovada') {
+            <button
+              type="button"
+              class="botao secundario"
+              (click)="alternarMatches(d.idConta)"
+              [attr.aria-expanded]="!!matches()[d.idConta]"
+            >
+              {{ matches()[d.idConta] ? 'Ocultar matches' : 'Ver matches' }}
+            </button>
+            <button
+              class="botao secundario perigo"
+              (click)="abrirRecusa(d.idConta)"
+              [disabled]="ocupado() || recusando() === d.idConta"
+            >
+              Recusar
+            </button>
+          }
+        }
       </div>
+
+      @if (matches()[d.idConta]; as m) {
+        <section class="matches-biblioteca" aria-label="Matches nesta biblioteca">
+          @if (m.carregando) {
+            <p class="sub">Carregando matches…</p>
+          } @else if (m.erro) {
+            <p class="erro" role="alert">{{ m.erro }}</p>
+          } @else if (m.dados; as md) {
+            <div class="resumo-matches">
+              <span><strong>{{ md.total }}</strong> {{ md.total === 1 ? 'encontro' : 'encontros' }}</span>
+              <span><strong>{{ md.proximos }}</strong> {{ md.proximos === 1 ? 'próximo' : 'próximos' }}</span>
+              <span><strong>{{ md.realizados }}</strong> {{ md.realizados === 1 ? 'realizado' : 'realizados' }}</span>
+              <span><strong>{{ md.concluidos }}</strong> {{ md.concluidos === 1 ? 'troca concluída' : 'trocas concluídas' }}</span>
+            </div>
+            @if (md.encontros.length) {
+              <div class="tabela-envoltorio">
+                <table class="tabela compacta">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Pessoas</th>
+                      <th scope="col">Livros</th>
+                      <th scope="col">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (e of md.encontros; track e.idEncontro) {
+                      <tr>
+                        <td class="sub-celula">{{ quando(e.dataHora) }}</td>
+                        <td>
+                          <a [routerLink]="['/admin/usuarios', e.leitorAId]">{{ e.leitorA }}</a>
+                          <span class="sub-celula"> e </span>
+                          <a [routerLink]="['/admin/usuarios', e.leitorBId]">{{ e.leitorB }}</a>
+                        </td>
+                        <td>{{ e.livroA || '—' }} ⇄ {{ e.livroB || '—' }}</td>
+                        <td>
+                          <span [class]="'pill ' + classeStatus(e.status)">{{ e.status }}</span>
+                          @if (e.concluido) {
+                            <span class="pill roxo">Troca concluída</span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="sub">Ninguém marcou encontro nesta biblioteca ainda.</p>
+            }
+          }
+        </section>
+      }
+
       @if (recusando() === d.idConta) {
-        <form (submit)="$event.preventDefault(); recusar(d.idConta)">
+        <form class="form-recusa" (submit)="$event.preventDefault(); recusar(d)">
           <label class="campo"
-            >Motivo da recusa<textarea [formControl]="motivo" rows="3"></textarea>
+            >Motivo da recusa
+            <textarea
+              [formControl]="motivo"
+              rows="3"
+              placeholder="Ex.: o endereço informado não foi encontrado."
+            ></textarea>
           </label>
           @if (motivo.touched && motivo.invalid) {
             <p class="erro-campo">Informe o motivo da recusa.</p>
           }
+          <p class="sub">A biblioteca vê esse motivo no espaço dela e pode corrigir o cadastro.</p>
           <div class="acoes">
-            <button class="botao" [disabled]="ocupado()">Confirmar recusa</button
-            ><button
+            <button class="botao perigo" [disabled]="ocupado()">Confirmar recusa</button>
+            <button
               type="button"
               class="botao secundario"
               (click)="recusando.set(null)"
@@ -92,7 +207,13 @@
     </article>
   } @empty {
     @if (!ocupado() && !erro()) {
-      <p class="cartao">Nenhum cadastro com o status selecionado.</p>
+      <div class="cartao vazio-bloco">
+        @if (busca()) {
+          Nenhuma biblioteca encontrada para “{{ busca() }}”.
+        } @else {
+          Nenhum cadastro com o status “{{ status() }}”.
+        }
+      </div>
     }
   }
-</section>
+</div>

@@ -35,8 +35,34 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [exigeAdmin],
-    loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage),
-    title: 'Administração',
+    loadComponent: () => import('./pages/admin/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/admin/painel/painel.page').then((m) => m.PainelPage),
+        title: 'Administração · Painel',
+      },
+      {
+        path: 'bibliotecas',
+        loadComponent: () => import('./pages/admin/admin.page').then((m) => m.AdminPage),
+        title: 'Administração · Bibliotecas',
+      },
+      {
+        path: 'usuarios',
+        loadComponent: () =>
+          import('./pages/admin/usuarios/usuarios.page').then((m) => m.UsuariosPage),
+        title: 'Administração · Usuários',
+      },
+      {
+        path: 'usuarios/:id',
+        loadComponent: () =>
+          import('./pages/admin/usuario-detalhe/usuario-detalhe.page').then(
+            (m) => m.UsuarioDetalhePage,
+          ),
+        title: 'Administração · Usuário',
+      },
+    ],
   },
   {
     path: 'termos',

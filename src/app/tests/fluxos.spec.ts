@@ -145,17 +145,17 @@ describe('Fluxos do Saori', () => {
   it('exige motivo na recusa e recarrega a lista após a decisão', () => {
     const f = TestBed.createComponent(AdminPage),
       c = f.componentInstance;
-    backend
-      .expectOne((r) => r.url.endsWith('/api/admin/bibliotecas'))
-      .flush([{ ...dados, idConta: 1, dataCriacao: '2026-10-11T10:00:00Z' }]);
+    const item = { ...dados, status: 'Pendente' as const, idConta: 1, dataCriacao: '2026-10-11T10:00:00Z' };
+    backend.expectOne((r) => r.url.endsWith('/api/admin/bibliotecas')).flush([item]);
     c.abrirRecusa(1);
-    c.recusar(1);
+    c.recusar(item);
     backend.expectNone(API_URL + '/api/admin/bibliotecas/1/recusar');
     c.motivo.setValue('Endereço incompleto');
-    c.recusar(1);
+    c.recusar(item);
     const req = backend.expectOne(API_URL + '/api/admin/bibliotecas/1/recusar');
     expect(req.request.body).toEqual({ motivo: 'Endereço incompleto' });
     req.flush(null, { status: 204, statusText: 'No Content' });
+    backend.expectOne(API_URL + '/api/admin/resumo').flush({});
     backend.expectOne((r) => r.url.endsWith('/api/admin/bibliotecas')).flush([]);
     expect(c.lista()).toEqual([]);
   });

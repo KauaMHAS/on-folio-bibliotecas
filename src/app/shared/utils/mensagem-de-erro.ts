@@ -9,6 +9,8 @@ export function mensagemDeErro(e: unknown): string {
     }
     const erro = (e.error as { erro?: string } | null)?.erro;
     if (erro) return erro;
+    if (e.status === 404)
+      return 'Esta função ainda não existe na API publicada. Atualize a API com as rotas novas e tente de novo.';
     return `Erro ${e.status}. Tente de novo.`;
   }
   return 'Algo deu errado. Tente de novo.';

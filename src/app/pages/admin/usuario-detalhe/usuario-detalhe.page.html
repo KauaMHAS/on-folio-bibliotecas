@@ -1,0 +1,116 @@
+<a routerLink="/admin/usuarios" class="voltar">← Voltar para usuários</a>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+@if (u(); as u) {
+  <section class="cartao perfil-admin">
+    @if (u.fotoUrl) {
+      <img class="avatar grande" [src]="u.fotoUrl" alt="" />
+    } @else {
+      <span class="avatar grande" aria-hidden="true">{{ iniciais(u.nome) }}</span>
+    }
+    <div class="perfil-texto">
+      <h2>
+        {{ u.nome }}
+        @if (u.ehAdmin) {
+          <span class="pill roxo">Admin</span>
+        }
+      </h2>
+      <p class="sub">
+        <a [href]="'mailto:' + u.email">{{ u.email }}</a> ·
+        {{ u.estado ? nomeDoEstado(u.estado) : 'Sem estado informado' }} · último acesso:
+        {{ tempoDesde(u.ultimoAcesso) }}
+      </p>
+      @if (u.bio) {
+        <p class="bio">{{ u.bio }}</p>
+      }
+    </div>
+  </section>
+
+  <div class="metricas">
+    <article class="metrica">
+      <span class="metrica-rotulo">Livros</span>
+      <strong class="metrica-valor">{{ u.livros.length }}</strong>
+      <span class="metrica-detalhe">{{ ofertados() }} disponíveis para troca</span>
+    </article>
+    <article class="metrica">
+      <span class="metrica-rotulo">Matches</span>
+      <strong class="metrica-valor">{{ u.totalMatches }}</strong>
+      <span class="metrica-detalhe">{{ u.matchesConcluidos }} {{ u.matchesConcluidos === 1 ? 'troca concluída' : 'trocas concluídas' }}</span>
+    </article>
+    <article class="metrica">
+      <span class="metrica-rotulo">Encontros</span>
+      <strong class="metrica-valor">{{ u.encontros.length }}</strong>
+      <span class="metrica-detalhe">em {{ locais().length }} locais diferentes</span>
+    </article>
+  </div>
+
+  <section class="cartao">
+    <h3>Bibliotecas e pontos que usa</h3>
+    @if (locais().length) {
+      <ul class="chips">
+        @for (l of locais(); track l.nome) {
+          <li class="chip">
+            {{ l.nome }} <span class="contador">{{ l.vezes }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="sub">Este usuário ainda não marcou encontros em bibliotecas.</p>
+    }
+  </section>
+
+  <section class="cartao">
+    <h3>Livros cadastrados</h3>
+    @if (u.livros.length) {
+      <div class="grade-livros">
+        @for (l of u.livros; track l.idLivro) {
+          <article class="livro">
+            @if (l.fotoUrl) {
+              <img [src]="l.fotoUrl" [alt]="'Capa de ' + l.titulo" loading="lazy" />
+            } @else {
+              <div class="capa-vazia" aria-hidden="true">Sem capa</div>
+            }
+            <strong>{{ l.titulo }}</strong>
+            <small>{{ l.autor || 'Autor não informado' }}</small>
+            <span class="pill" [class.verde]="l.ofertado">{{
+              l.ofertado ? 'Para troca' : 'Só na estante'
+            }}</span>
+            @if (l.pontoTroca) {
+              <small class="sub">Em: {{ l.pontoTroca }}</small>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="sub">Nenhum livro cadastrado.</p>
+    }
+  </section>
+
+  <section class="cartao">
+    <h3>Encontros recentes</h3>
+    @for (e of u.encontros; track e.idEncontro) {
+      <div class="encontro">
+        <div class="data-bloco">
+          <span class="data-dia">{{ dia(e.dataHora) }}</span>
+          <span class="data-hora">{{ hora(e.dataHora) }}</span>
+        </div>
+        <div class="encontro-troca">
+          <p>
+            <strong>{{ e.local }}</strong>
+            <span [class]="'pill ' + classeStatus(e.status)">{{ e.status }}</span>
+          </p>
+          @if (e.livroA || e.livroB) {
+            <p class="sub">{{ e.livroA }} ⇄ {{ e.livroB }}</p>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="sub">Nenhum encontro marcado.</p>
+    }
+  </section>
+} @else if (carregando()) {
+  <div class="cartao esqueleto alto"></div>
+}

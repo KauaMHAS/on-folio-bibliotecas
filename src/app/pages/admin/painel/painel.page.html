@@ -1,0 +1,98 @@
+<div class="linha-titulo">
+  <h2 class="titulo-secao">Visão geral</h2>
+  <button
+    type="button"
+    class="botao secundario pequeno"
+    (click)="servico.recarregar()"
+    [disabled]="servico.carregando()"
+  >
+    {{ servico.carregando() ? 'Atualizando…' : 'Atualizar' }}
+  </button>
+</div>
+
+@if (servico.erro()) {
+  <p class="erro" role="alert">{{ servico.erro() }}</p>
+}
+
+@if (r(); as r) {
+  @if (r.bibliotecasPendentes) {
+    <a class="alerta-pendentes" routerLink="/admin/bibliotecas" [queryParams]="{ status: 'Pendente' }">
+      <strong>{{ r.bibliotecasPendentes }}</strong>
+      {{ r.bibliotecasPendentes === 1 ? 'biblioteca aguarda' : 'bibliotecas aguardam' }} análise
+      <span aria-hidden="true">→</span>
+    </a>
+  }
+
+  <div class="metricas">
+    <article class="metrica">
+      <span class="metrica-rotulo">Usuários</span>
+      <strong class="metrica-valor">{{ r.leitores }}</strong>
+      <span class="metrica-detalhe">{{ r.leitoresAtivos7Dias }} ativos nos últimos 7 dias</span>
+    </article>
+    <article class="metrica">
+      <span class="metrica-rotulo">Livros cadastrados</span>
+      <strong class="metrica-valor">{{ r.livros }}</strong>
+      <span class="metrica-detalhe">{{ r.livrosOfertados }} disponíveis para troca</span>
+    </article>
+    <article class="metrica">
+      <span class="metrica-rotulo">Matches</span>
+      <strong class="metrica-valor">{{ r.matches }}</strong>
+      <span class="metrica-detalhe"
+        >{{ r.matchesConcluidos }} trocas concluídas ({{
+          porcentagem(r.matchesConcluidos, r.matches)
+        }}%)</span
+      >
+    </article>
+    <article class="metrica">
+      <span class="metrica-rotulo">Encontros</span>
+      <strong class="metrica-valor">{{ r.encontrosProximos }}</strong>
+      <span class="metrica-detalhe">marcados · {{ r.encontrosRealizados }} já aconteceram</span>
+    </article>
+  </div>
+
+  <div class="painel-grade">
+    <section class="cartao">
+      <h3>Bibliotecas</h3>
+      <ul class="lista-status">
+        <li>
+          <a routerLink="/admin/bibliotecas" [queryParams]="{ status: 'Pendente' }">
+            <span class="ponto amarelo"></span>Pendentes<strong>{{ r.bibliotecasPendentes }}</strong>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/bibliotecas" [queryParams]="{ status: 'Aprovada' }">
+            <span class="ponto verde"></span>Aprovadas<strong>{{ r.bibliotecasAprovadas }}</strong>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/admin/bibliotecas" [queryParams]="{ status: 'Recusada' }">
+            <span class="ponto vermelho"></span>Recusadas<strong>{{ r.bibliotecasRecusadas }}</strong>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="cartao">
+      <h3>Usuários por estado</h3>
+      @for (e of estados(); track e.estado) {
+        <a
+          class="barra-linha"
+          routerLink="/admin/usuarios"
+          [queryParams]="{ estado: e.estado ?? 'sem' }"
+        >
+          <span class="barra-nome">{{ e.nome }}</span>
+          <span class="barra"><span [style.width.%]="e.largura"></span></span>
+          <span class="barra-total">{{ e.total }}</span>
+        </a>
+      } @empty {
+        <p class="sub">Ainda não há usuários.</p>
+      }
+    </section>
+  </div>
+} @else if (servico.carregando()) {
+  <div class="metricas">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="metrica esqueleto"></div>
+    }
+  </div>
+}

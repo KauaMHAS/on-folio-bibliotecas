@@ -1,20 +1,19 @@
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
-  <a routerLink="/" class="logo">
-  <img src="logo_onfolio.png" alt="" class="logo-imagem" />
-  <strong>On-Fólio</strong>
+  <a routerLink="/" class="logo" aria-label="On-Fólio, página inicial">
+    <img src="logo_onfolio.png" alt="" class="logo-imagem" />
+    <strong>On-Fólio</strong>
   </a>
   <nav aria-label="Navegação principal">
     @if (sessao.admin()) {
-      <a routerLink="/admin">Administração</a
-      ><button class="link" (click)="sessao.sair('admin')">Sair do admin</button>
+      <a routerLink="/admin" routerLinkActive="ativo" ariaCurrentWhenActive="page">Administração</a>
     }
     @if (sessao.logado()) {
-      <a routerLink="/meu-espaco">Meu espaço</a>
-      <a routerLink="/agenda">Agenda</a>
+      <a routerLink="/meu-espaco" routerLinkActive="ativo" ariaCurrentWhenActive="page">Meu espaço</a>
+      <a routerLink="/agenda" routerLinkActive="ativo" ariaCurrentWhenActive="page">Agenda</a>
       <button type="button" class="link" (click)="sessao.sair()">Sair</button>
-    } @else {
-      <a routerLink="/login">Entrar</a>
+    } @else if (!sessao.admin()) {
+      <a routerLink="/login" routerLinkActive="ativo" ariaCurrentWhenActive="page">Entrar</a>
       <a routerLink="/cadastro" class="botao pequeno">Cadastrar biblioteca</a>
     }
   </nav>
@@ -28,7 +27,7 @@
   <router-outlet />
 </main>
 <footer class="rodape">
-  <p>On-Fólio - Histórias que conectam pessoas.</p>
+  <p>On-Fólio · Histórias que conectam pessoas.</p>
   <a routerLink="/termos">Termos de Uso</a> ·
   <a routerLink="/privacidade">Política de Privacidade</a> ·
   <a routerLink="/login" [queryParams]="{ area: 'admin' }">Área da equipe</a>

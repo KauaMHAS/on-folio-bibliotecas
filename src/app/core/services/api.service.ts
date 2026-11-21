@@ -1,4 +1,11 @@
 import { MeuCadastro } from '../models/meu-cadastro.model';
+import {
+  CadastroAdmin,
+  LeitorAdmin,
+  LeitorDetalheAdmin,
+  MatchesBibliotecaAdmin,
+  ResumoAdmin,
+} from '../models/admin.model';
 import { ItemAgenda } from '../models/agenda.model';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -35,7 +42,7 @@ export class ApiService {
     );
   }
   bibliotecas(status: string) {
-    return this.http.get<(MeuCadastro & { idConta: number; dataCriacao: string })[]>(
+    return this.http.get<CadastroAdmin[]>(
       `${API_URL}/api/admin/bibliotecas`,
       { params: { status } },
     );
@@ -45,6 +52,24 @@ export class ApiService {
   }
   recusar(id: number, motivo: string) {
     return this.http.post<void>(`${API_URL}/api/admin/bibliotecas/${id}/recusar`, { motivo });
+  }
+  reconsiderar(id: number) {
+    return this.http.post<void>(`${API_URL}/api/admin/bibliotecas/${id}/reconsiderar`, null);
+  }
+  matchesDaBiblioteca(id: number) {
+    return this.http.get<MatchesBibliotecaAdmin>(`${API_URL}/api/admin/bibliotecas/${id}/matches`);
+  }
+  resumoAdmin() {
+    return this.http.get<ResumoAdmin>(`${API_URL}/api/admin/resumo`);
+  }
+  leitores(busca = '', estado = '') {
+    const params: Record<string, string> = {};
+    if (busca.trim()) params['busca'] = busca.trim();
+    if (estado) params['estado'] = estado;
+    return this.http.get<LeitorAdmin[]>(`${API_URL}/api/admin/leitores`, { params });
+  }
+  leitor(id: number) {
+    return this.http.get<LeitorDetalheAdmin>(`${API_URL}/api/admin/leitores/${id}`);
   }
   agenda(passados: boolean) {
     return this.http.get<ItemAgenda[]>(`${API_URL}/api/biblioteca/agenda`, {
