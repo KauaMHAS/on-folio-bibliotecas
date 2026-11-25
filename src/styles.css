@@ -30,6 +30,12 @@
   --verde: #6fd49a;
   --amarelo: #f2c14e;
   --erro: #f07b7b;
+  --perigo: #b8434f;
+  --perigo-hover: #9e3843;
+
+  /* realces neutros (hover, fundos discretos) */
+  --sutil: var(--sutil);
+  --sutil-2: var(--sutil-2);
 
   /* forma */
   --raio: 12px;
@@ -37,6 +43,38 @@
   --sombra: none;
   --fonte: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fonte-titulo: var(--fonte);
+}
+
+/* Tema claro: segue a preferência do sistema/navegador */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --fundo: #f6f5f9;
+    --fundo-2: #ffffff;
+    --cartao: #ffffff;
+    --cartao-2: #f2f0f6;
+    --borda: #e3dfea;
+    --borda-forte: #cbc4d8;
+
+    --roxo: #7e3bc9;
+    --roxo-escuro: #6a2db0;
+    --roxo-claro: #6f2fb8;
+    --roxo-suave: rgba(126, 59, 201, 0.09);
+
+    --texto: #1c1922;
+    --texto2: #5b5468;
+    --texto3: #857e93;
+
+    --verde: #1d7a4a;
+    --amarelo: #8a6100;
+    --erro: #b3332f;
+    --perigo: #b3332f;
+    --perigo-hover: #962a27;
+
+    --sutil: rgba(28, 25, 34, 0.04);
+    --sutil-2: rgba(28, 25, 34, 0.06);
+  }
 }
 
 * {
@@ -182,7 +220,7 @@ p {
 .topo nav a:not(.botao):hover,
 .topo nav .link:hover {
   color: var(--texto);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--sutil);
   text-decoration: none;
 }
 .topo nav a.ativo {
@@ -457,13 +495,13 @@ input[type='checkbox'] {
 }
 .botao.secundario:hover {
   border-color: var(--texto3);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--sutil);
 }
 .botao.perigo {
-  background: #b8434f;
+  background: var(--perigo);
 }
 .botao.perigo:hover {
-  background: #9e3843;
+  background: var(--perigo-hover);
 }
 .botao.secundario.perigo {
   background: transparent;
@@ -562,7 +600,7 @@ input[type='checkbox'] {
   letter-spacing: 0.01em;
   white-space: nowrap;
   color: var(--texto2);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sutil-2);
   border: 1px solid var(--borda);
   vertical-align: middle;
 }
@@ -995,7 +1033,7 @@ input[type='checkbox'] {
 .barra {
   height: 8px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sutil-2);
   overflow: hidden;
 }
 .barra span {
