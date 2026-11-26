@@ -1,5 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, effect, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AdminResumoService } from '../../core/services/admin-resumo.service';
 import { SessaoService } from '../../core/services/sessao.service';
 
@@ -34,6 +36,12 @@ import { SessaoService } from '../../core/services/sessao.service';
         <a routerLink="/admin/usuarios" routerLinkActive="ativa" ariaCurrentWhenActive="page"
           >Usuários</a
         >
+        <a routerLink="/admin/suporte" routerLinkActive="ativa" ariaCurrentWhenActive="page">
+          Suporte
+          @if (resumo.suporte()?.abertos; as n) {
+            <span class="contador" [attr.aria-label]="n + ' chamados aguardando'">{{ n }}</span>
+          }
+        </a>
       </nav>
       <router-outlet />
     </div>
@@ -44,5 +52,27 @@ export class AdminLayout {
   sessao = inject(SessaoService);
   constructor() {
     this.resumo.recarregar();
+    this.resumo.recarregarSuporte();
+
+    // No celular a barra de abas rola para o lado: deixa a aba atual sempre à vista
+    inject(Router)
+      .events.pipe(
+        filter((e) => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => setTimeout(() => this.mostrarAbaAtiva()));
+    // Os contadores chegam depois e alargam as abas: reposiciona quando chegarem
+    effect(() => {
+      this.resumo.resumo();
+      this.resumo.suporte();
+      setTimeout(() => this.mostrarAbaAtiva());
+    });
+  }
+
+  private mostrarAbaAtiva() {
+    const aba = document.querySelector<HTMLElement>('.admin-abas a.ativa');
+    const barra = aba?.parentElement;
+    if (!aba || !barra) return;
+    barra.scrollLeft = aba.offsetLeft - (barra.clientWidth - aba.offsetWidth) / 2;
   }
 }

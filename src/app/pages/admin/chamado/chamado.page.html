@@ -1,0 +1,124 @@
+<a routerLink="/admin/suporte" class="voltar">← Voltar para o suporte</a>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+@if (c(); as c) {
+  <div class="chamado-grade">
+    <!-- ===== Conversa ===== -->
+    <section class="cartao chamado-principal">
+      <header class="chamado-topo">
+        <div>
+          <p class="eyebrow">Chamado #{{ c.idChamado }} · {{ c.categoria }}</p>
+          <h2>{{ c.assunto }}</h2>
+        </div>
+        <span class="pill" [class]="'pill ' + corStatus(c.status)">{{ rotuloStatus(c.status) }}</span>
+      </header>
+
+      <div class="conversa" #conversa aria-live="polite">
+        @for (m of c.mensagens; track m.idMensagem) {
+          <article class="msg" [class.suporte]="m.doSuporte">
+            <span class="msg-autor">{{ m.doSuporte ? 'Suporte On-Fólio' : c.leitorNome }}</span>
+            <p>{{ m.texto }}</p>
+            <time [attr.datetime]="m.dataEnvio">{{ dataHora(m.dataEnvio) }}</time>
+          </article>
+        }
+      </div>
+
+      <form class="responder" (ngSubmit)="enviar()">
+        <label class="campo">
+          <span>Responder</span>
+          <textarea
+            rows="4"
+            [formControl]="resposta"
+            [attr.maxlength]="maxTexto"
+            placeholder="Escreva a resposta para o leitor…"
+          ></textarea>
+        </label>
+
+        <div class="modelos" aria-label="Respostas prontas">
+          @for (t of modelos; track t) {
+            <button type="button" class="chip-botao" (click)="usarModelo(t)" [title]="t">
+              {{ t.length > 38 ? t.slice(0, 38) + '…' : t }}
+            </button>
+          }
+        </div>
+
+        <div class="responder-acoes">
+          <small class="sub">{{ resposta.value.length }}/{{ maxTexto }}</small>
+          @if (c.status !== 'Resolvido') {
+            <button
+              type="button"
+              class="botao secundario"
+              [disabled]="enviando() || !resposta.value.trim()"
+              (click)="enviar(true)"
+            >
+              Responder e resolver
+            </button>
+          }
+          <button type="submit" class="botao" [disabled]="enviando() || !resposta.value.trim()">
+            {{ enviando() ? 'Enviando…' : 'Enviar resposta' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== Lateral: quem abriu e dados ===== -->
+    <aside class="chamado-lateral">
+      <section class="cartao">
+        <h3>Quem abriu</h3>
+        <a class="usuario" [routerLink]="['/admin/usuarios', c.leitorId]">
+          @if (c.leitorFotoUrl) {
+            <img class="avatar" [src]="c.leitorFotoUrl" alt="" />
+          } @else {
+            <span class="avatar" aria-hidden="true">{{ iniciais(c.leitorNome) }}</span>
+          }
+          <span class="usuario-texto">
+            <strong>{{ c.leitorNome }}</strong>
+            <small>{{ c.leitorEmail }}</small>
+          </span>
+        </a>
+        <p class="sub">{{ c.leitorEstado ? nomeDoEstado(c.leitorEstado) : 'Sem estado informado' }}</p>
+      </section>
+
+      <section class="cartao">
+        <h3>Detalhes</h3>
+        <dl class="detalhes-chamado">
+          <dt>Aberto</dt>
+          <dd>{{ dataHora(c.dataCriacao) }}</dd>
+          <dt>Última atualização</dt>
+          <dd>{{ tempoDesde(c.dataAtualizacao) }}</dd>
+          <dt>Aparelho</dt>
+          <dd>{{ c.infoDispositivo || 'Não informado' }}</dd>
+        </dl>
+      </section>
+
+      @if (c.printUrl) {
+        <section class="cartao">
+          <h3>Print enviado</h3>
+          <a [href]="c.printUrl" target="_blank" rel="noopener" class="print-link">
+            <img [src]="c.printUrl" alt="Print enviado pelo leitor" loading="lazy" />
+          </a>
+        </section>
+      }
+
+      <section class="cartao">
+        <h3>Status</h3>
+        @if (c.status === 'Resolvido') {
+          <p class="sub">Este chamado está resolvido. Se o leitor responder, ele volta para a fila.</p>
+          <button type="button" class="botao secundario largo" [disabled]="enviando()" (click)="alterarStatus('Aberto')">
+            Reabrir chamado
+          </button>
+        } @else {
+          <p class="sub">Marque como resolvido quando o problema estiver solucionado. O leitor é avisado.</p>
+          <button type="button" class="botao largo" [disabled]="enviando()" (click)="alterarStatus('Resolvido')">
+            Marcar como resolvido
+          </button>
+        }
+      </section>
+    </aside>
+  </div>
+} @else if (!erro()) {
+  <p class="sub">Carregando chamado…</p>
+}

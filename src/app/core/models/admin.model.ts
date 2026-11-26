@@ -75,3 +75,52 @@ export interface MatchesBibliotecaAdmin {
   concluidos: number;
   encontros: MatchBibliotecaAdmin[];
 }
+
+// ===== Suporte técnico =====
+
+export type StatusChamado = 'Aberto' | 'Respondido' | 'Resolvido';
+
+export const CATEGORIAS_SUPORTE = [
+  'Problema técnico',
+  'Conta',
+  'Troca/Match',
+  'Denúncia',
+  'Sugestão',
+  'Outro',
+] as const;
+
+export interface MensagemSuporte {
+  idMensagem: number;
+  texto: string;
+  doSuporte: boolean;
+  dataEnvio: string;
+}
+
+export interface ChamadoAdmin {
+  idChamado: number;
+  categoria: string;
+  assunto: string;
+  status: StatusChamado;
+  dataCriacao: string;
+  dataAtualizacao: string;
+  ultimaMensagem: string | null;
+  ultimaDoSuporte: boolean;
+  totalMensagens: number;
+  leitorId: number;
+  leitorNome: string;
+  leitorEmail: string;
+}
+
+export interface ChamadoAdminDetalhe extends ChamadoAdmin {
+  printUrl: string | null;
+  infoDispositivo: string | null;
+  leitorEstado: string | null;
+  leitorFotoUrl: string | null;
+  mensagens: MensagemSuporte[];
+}
+
+export interface ResumoSuporte {
+  abertos: number;
+  respondidos: number;
+  resolvidos: number;
+}

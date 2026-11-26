@@ -1,0 +1,109 @@
+<div class="linha-titulo">
+  <h2 class="titulo-secao">Suporte técnico</h2>
+  <button type="button" class="botao secundario pequeno" (click)="recarregar()" [disabled]="carregando()">
+    {{ carregando() ? 'Atualizando…' : 'Atualizar' }}
+  </button>
+</div>
+
+<p class="sub">
+  Chamados abertos pelos leitores no aplicativo. Ao responder, a pessoa recebe uma notificação no celular.
+</p>
+
+<div class="barra-ferramentas">
+  <div class="abas quatro" role="tablist" aria-label="Status do chamado">
+    @for (a of abas; track a.status) {
+      <button
+        type="button"
+        role="tab"
+        class="aba"
+        [class.ativa]="status() === a.status"
+        [attr.aria-selected]="status() === a.status"
+        (click)="trocarStatus(a.status)"
+      >
+        {{ a.rotulo }}
+        @if (contagem(a.status) !== null) {
+          <span class="contador">{{ contagem(a.status) }}</span>
+        }
+      </button>
+    }
+  </div>
+  <label class="busca">
+    <span class="visualmente-oculto">Buscar chamados</span>
+    <input
+      type="search"
+      placeholder="Buscar por assunto, nome ou e-mail"
+      [value]="busca()"
+      (input)="aoBuscar($any($event.target).value)"
+    />
+  </label>
+  <label class="filtro">
+    <span class="visualmente-oculto">Categoria</span>
+    <select [value]="categoria()" (change)="aoFiltrarCategoria($any($event.target).value)">
+      <option value="">Todas as categorias</option>
+      @for (c of categorias; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+<div class="tabela-envoltorio cartao sem-padding">
+  <table class="tabela tabela-chamados">
+    <thead>
+      <tr>
+        <th scope="col">Chamado</th>
+        <th scope="col">Usuário</th>
+        <th scope="col">Categoria</th>
+        <th scope="col">Status</th>
+        <th scope="col">Atualizado</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of lista(); track c.idChamado) {
+        <tr class="clicavel" (click)="abrir(c)">
+          <td>
+            <a class="chamado-celula" [routerLink]="['/admin/suporte', c.idChamado]" (click)="$event.stopPropagation()">
+              <strong>
+                <span class="numero">#{{ c.idChamado }}</span> {{ c.assunto }}
+              </strong>
+              @if (c.ultimaMensagem) {
+                <small>
+                  {{ c.ultimaDoSuporte ? 'Você: ' : '' }}{{ c.ultimaMensagem }}
+                </small>
+              }
+            </a>
+          </td>
+          <td>
+            <span class="usuario-texto">
+              <strong>{{ c.leitorNome }}</strong>
+              <small>{{ c.leitorEmail }}</small>
+            </span>
+          </td>
+          <td>
+            <span class="pill" [class.vermelho]="c.categoria === 'Denúncia'">{{ c.categoria }}</span>
+          </td>
+          <td>
+            <span class="pill" [class]="'pill ' + corStatus(c.status)">{{ rotuloStatus(c.status) }}</span>
+          </td>
+          <td class="sub-celula">{{ tempoDesde(c.dataAtualizacao) }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="vazio-bloco">
+            @if (carregando()) {
+              Carregando chamados…
+            } @else if (status() === 'Aberto') {
+              Nenhum chamado esperando resposta. 🎉
+            } @else {
+              Nenhum chamado encontrado.
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

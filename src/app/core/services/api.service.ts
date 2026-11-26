@@ -5,6 +5,10 @@ import {
   LeitorDetalheAdmin,
   MatchesBibliotecaAdmin,
   ResumoAdmin,
+  ChamadoAdmin,
+  ChamadoAdminDetalhe,
+  ResumoSuporte,
+  StatusChamado,
 } from '../models/admin.model';
 import { ItemAgenda } from '../models/agenda.model';
 import { HttpClient } from '@angular/common/http';
@@ -67,6 +71,30 @@ export class ApiService {
     if (busca.trim()) params['busca'] = busca.trim();
     if (estado) params['estado'] = estado;
     return this.http.get<LeitorAdmin[]>(`${API_URL}/api/admin/leitores`, { params });
+  }
+  // ===== Suporte técnico =====
+  resumoSuporte() {
+    return this.http.get<ResumoSuporte>(`${API_URL}/api/admin/suporte/resumo`);
+  }
+  chamadosSuporte(status = '', categoria = '', busca = '') {
+    const params: Record<string, string> = {};
+    if (status) params['status'] = status;
+    if (categoria) params['categoria'] = categoria;
+    if (busca.trim()) params['busca'] = busca.trim();
+    return this.http.get<ChamadoAdmin[]>(`${API_URL}/api/admin/suporte`, { params });
+  }
+  chamadoSuporte(id: number) {
+    return this.http.get<ChamadoAdminDetalhe>(`${API_URL}/api/admin/suporte/${id}`);
+  }
+  responderChamado(id: number, texto: string) {
+    return this.http.post<ChamadoAdminDetalhe>(`${API_URL}/api/admin/suporte/${id}/responder`, {
+      texto,
+    });
+  }
+  alterarStatusChamado(id: number, status: StatusChamado) {
+    return this.http.post<ChamadoAdminDetalhe>(`${API_URL}/api/admin/suporte/${id}/status`, {
+      status,
+    });
   }
   leitor(id: number) {
     return this.http.get<LeitorDetalheAdmin>(`${API_URL}/api/admin/leitores/${id}`);

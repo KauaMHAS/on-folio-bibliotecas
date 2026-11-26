@@ -62,6 +62,18 @@ export const routes: Routes = [
           ),
         title: 'Administração · Usuário',
       },
+      {
+        path: 'suporte',
+        loadComponent: () =>
+          import('./pages/admin/suporte/suporte.page').then((m) => m.SuportePage),
+        title: 'Administração · Suporte',
+      },
+      {
+        path: 'suporte/:id',
+        loadComponent: () =>
+          import('./pages/admin/chamado/chamado.page').then((m) => m.ChamadoPage),
+        title: 'Administração · Chamado',
+      },
     ],
   },
   {

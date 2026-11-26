@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { ResumoAdmin } from '../models/admin.model';
+import { ResumoAdmin, ResumoSuporte } from '../models/admin.model';
 import { ApiService } from './api.service';
 import { mensagemDeErro } from '../../shared/utils/mensagem-de-erro';
 
@@ -10,6 +10,15 @@ export class AdminResumoService {
   readonly resumo = signal<ResumoAdmin | null>(null);
   readonly carregando = signal(false);
   readonly erro = signal('');
+  readonly suporte = signal<ResumoSuporte | null>(null);
+
+  // Chamados esperando resposta (contador da aba Suporte). Separado do resumo do painel.
+  recarregarSuporte() {
+    this.api.resumoSuporte().subscribe({
+      next: (r) => this.suporte.set(r),
+      error: () => this.suporte.set(null), // API ainda sem a rota: só não mostra o número
+    });
+  }
 
   recarregar() {
     this.carregando.set(true);
