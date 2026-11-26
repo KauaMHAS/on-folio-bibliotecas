@@ -26,13 +26,14 @@
         }
       </div>
 
-      <form class="responder" (ngSubmit)="enviar()">
+      <form class="responder" (submit)="$event.preventDefault(); enviar()">
         <label class="campo">
           <span>Responder</span>
           <textarea
             rows="4"
             [formControl]="resposta"
             [attr.maxlength]="maxTexto"
+            (keydown.control.enter)="enviar()"
             placeholder="Escreva a resposta para o leitor…"
           ></textarea>
         </label>
@@ -46,7 +47,7 @@
         </div>
 
         <div class="responder-acoes">
-          <small class="sub">{{ resposta.value.length }}/{{ maxTexto }}</small>
+          <small class="sub">{{ resposta.value.length }}/{{ maxTexto }} · Ctrl+Enter envia</small>
           @if (c.status !== 'Resolvido') {
             <button
               type="button"

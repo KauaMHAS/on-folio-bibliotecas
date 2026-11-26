@@ -113,6 +113,53 @@ describe('Suporte no admin', () => {
     expect(c.resposta.value).toBe('');
   });
 
+  it('o botão "Enviar resposta" envia de verdade (sem recarregar a página)', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } },
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(ChamadoPage);
+    const detalhe = {
+      ...chamado(5),
+      printUrl: null,
+      infoDispositivo: null,
+      leitorEstado: null,
+      leitorFotoUrl: null,
+      mensagens: [{ idMensagem: 1, texto: 'Oi', doSuporte: false, dataEnvio: '2026-11-20T10:00:00Z' }],
+    };
+    backend.expectOne(API_URL + '/api/admin/suporte/5').flush(detalhe);
+    f.detectChanges();
+
+    const area = f.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+    area.value = 'Já estamos vendo!';
+    area.dispatchEvent(new Event('input'));
+    f.detectChanges();
+
+    // Clica no botão de submit do formulário, como a pessoa faz
+    const enviarBotao = f.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const evento = new Event('submit', { cancelable: true });
+    enviarBotao.form!.dispatchEvent(evento);
+    expect(evento.defaultPrevented).toBe(true); // o navegador não recarrega
+
+    const req = backend.expectOne(API_URL + '/api/admin/suporte/5/responder');
+    expect(req.request.body).toEqual({ texto: 'Já estamos vendo!' });
+    req.flush({
+      ...detalhe,
+      status: 'Respondido',
+      mensagens: [...detalhe.mensagens, { idMensagem: 2, texto: 'Já estamos vendo!', doSuporte: true, dataEnvio: '2026-11-20T11:00:00Z' }],
+    });
+    backend.expectOne(API_URL + '/api/admin/suporte/resumo').flush({ abertos: 0, respondidos: 1, resolvidos: 0 });
+    f.detectChanges();
+
+    expect(f.nativeElement.querySelectorAll('.msg').length).toBe(2);
+    expect(f.nativeElement.textContent).toContain('Já estamos vendo!');
+  });
+
   it('etiquetas de status', () => {
     expect(rotuloStatus('Aberto')).toBe('Aguardando suporte');
     expect(corStatus('Respondido')).toBe('roxo');
