@@ -1,6 +1,6 @@
 <a routerLink="/admin/suporte" class="voltar">← Voltar para o suporte</a>
 
-@if (erro()) {
+@if (erro() && !c()) {
   <p class="erro" role="alert">{{ erro() }}</p>
 }
 
@@ -26,7 +26,7 @@
         }
       </div>
 
-      <form class="responder" (submit)="$event.preventDefault(); enviar()">
+      <div class="responder">
         <label class="campo">
           <span>Responder</span>
           <textarea
@@ -58,11 +58,22 @@
               Responder e resolver
             </button>
           }
-          <button type="submit" class="botao" [disabled]="enviando() || !resposta.value.trim()">
+          <button
+            type="button"
+            class="botao"
+            data-acao="enviar-resposta"
+            [disabled]="enviando() || !resposta.value.trim()"
+            (click)="enviar()"
+          >
             {{ enviando() ? 'Enviando…' : 'Enviar resposta' }}
           </button>
         </div>
-      </form>
+
+        <!-- Erro aparece aqui, do lado do botão (antes ficava lá no topo e passava despercebido) -->
+        @if (erro()) {
+          <p class="erro" role="alert">{{ erro() }}</p>
+        }
+      </div>
     </section>
 
     <!-- ===== Lateral: quem abriu e dados ===== -->

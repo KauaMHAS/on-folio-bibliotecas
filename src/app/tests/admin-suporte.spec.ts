@@ -140,11 +140,11 @@ describe('Suporte no admin', () => {
     area.dispatchEvent(new Event('input'));
     f.detectChanges();
 
-    // Clica no botão de submit do formulário, como a pessoa faz
-    const enviarBotao = f.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
-    const evento = new Event('submit', { cancelable: true });
-    enviarBotao.form!.dispatchEvent(evento);
-    expect(evento.defaultPrevented).toBe(true); // o navegador não recarrega
+    // Clica no botão "Enviar resposta", como a pessoa faz
+    const enviarBotao = f.nativeElement.querySelector('[data-acao="enviar-resposta"]') as HTMLButtonElement;
+    expect(enviarBotao.disabled).toBe(false);
+    expect(enviarBotao.form).toBeNull(); // sem <form>: nada de recarregar a página
+    enviarBotao.click();
 
     const req = backend.expectOne(API_URL + '/api/admin/suporte/5/responder');
     expect(req.request.body).toEqual({ texto: 'Já estamos vendo!' });
@@ -158,6 +158,37 @@ describe('Suporte no admin', () => {
 
     expect(f.nativeElement.querySelectorAll('.msg').length).toBe(2);
     expect(f.nativeElement.textContent).toContain('Já estamos vendo!');
+  });
+
+  it('se a API recusar a resposta, o erro aparece do lado do botão', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '3' }) } } },
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(ChamadoPage);
+    backend.expectOne(API_URL + '/api/admin/suporte/3').flush({
+      ...chamado(3, { categoria: 'Denúncia', assunto: 'Denúncia: Kaua' }),
+      printUrl: null, infoDispositivo: null, leitorEstado: null, leitorFotoUrl: null,
+      mensagens: [{ idMensagem: 1, texto: 'Motivo: Golpe ou fraude', doSuporte: false, dataEnvio: '2026-11-27T21:55:00Z' }],
+    });
+    f.detectChanges();
+
+    f.componentInstance.resposta.setValue('Vamos analisar.');
+    f.detectChanges();
+    (f.nativeElement.querySelector('[data-acao="enviar-resposta"]') as HTMLButtonElement).click();
+    backend
+      .expectOne(API_URL + '/api/admin/suporte/3/responder')
+      .flush({ erro: 'Falhou no servidor' }, { status: 500, statusText: 'Erro' });
+    f.detectChanges();
+
+    const erro = f.nativeElement.querySelector('.responder .erro') as HTMLElement;
+    expect(erro).not.toBeNull();
+    expect(f.componentInstance.resposta.value).toBe('Vamos analisar.'); // o texto não se perde
   });
 
   it('etiquetas de status', () => {
